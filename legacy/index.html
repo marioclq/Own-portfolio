@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mario Ccallo — Ingeniero de Sistemas</title>
+  <meta name="description" content="Portfolio de Mario Elvey Ccallo Luque — Ingeniero de Sistemas, desarrollador web y especialista en redes." />
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+          },
+          colors: {
+            ink: '#0A0806',
+            panel: '#14110B',
+            accent: '#E3C16F',
+            accent2: '#1B8A66',
+          },
+          keyframes: {
+            floaty: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-14px)' } },
+            shine: { '0%': { backgroundPosition: '0% 50%' }, '100%': { backgroundPosition: '200% 50%' } },
+            pulseGlow: { '0%,100%': { opacity: '0.4' }, '50%': { opacity: '1' } },
+          },
+          animation: {
+            floaty: 'floaty 6s ease-in-out infinite',
+            shine: 'shine 4s linear infinite',
+            pulseGlow: 'pulseGlow 3s ease-in-out infinite',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    :root { color-scheme: dark; }
+    body { background: #0A0806; }
+
+    /* Animated aurora background */
+    .aurora {
+      position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+    }
+    .aurora::before, .aurora::after {
+      content: ""; position: absolute; width: 60vw; height: 60vw; border-radius: 50%;
+      filter: blur(120px); opacity: 0.35;
+    }
+    .aurora::before { background: #E3C16F; top: -10%; left: -10%; animation: drift1 18s ease-in-out infinite alternate; }
+    .aurora::after  { background: #1B8A66; bottom: -15%; right: -10%; animation: drift2 22s ease-in-out infinite alternate; }
+    @keyframes drift1 { to { transform: translate(20vw, 15vh) scale(1.2); } }
+    @keyframes drift2 { to { transform: translate(-18vw, -12vh) scale(1.15); } }
+
+    .glass {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.10);
+    }
+    .glass-strong {
+      background: rgba(255,255,255,0.07);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .gradient-text {
+      background: linear-gradient(110deg, #E3C16F, #C79A3A, #E3C16F);
+      background-size: 200% auto;
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+    }
+
+    .card-hover { transition: border-color .3s ease, background-color .3s ease, box-shadow .3s ease, transform .3s ease; }
+    .card-hover:hover {
+      border-color: rgba(227,193,111,0.55);
+      box-shadow: 0 0 0 1px rgba(227,193,111,0.18), 0 20px 50px -20px rgba(227,193,111,0.4);
+      transform: translateY(-4px);
+    }
+
+    /* Custom cursor glow (desktop only) */
+    .cursor-glow {
+      position: fixed; top: 0; left: 0; width: 380px; height: 380px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(227,193,111,0.14), transparent 60%);
+      transform: translate(-50%, -50%); pointer-events: none; z-index: 1;
+      transition: opacity .3s ease; mix-blend-mode: screen;
+    }
+
+    .reveal { opacity: 0; transform: translateY(28px); }
+
+    .timeline-line { background: linear-gradient(to bottom, #E3C16F, #1B8A66); }
+
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: ""; position: absolute; left: 0; bottom: -4px; height: 2px; width: 0;
+      background: linear-gradient(90deg, #E3C16F, #1B8A66); transition: width .3s ease;
+    }
+    .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+
+    ::-webkit-scrollbar { width: 10px; }
+    ::-webkit-scrollbar-track { background: #0A0806; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(#E3C16F, #1B8A66); border-radius: 10px; }
+
+    .skill-bar-fill { width: 0; transition: width 1.4s cubic-bezier(.2,.8,.2,1); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+
+<body class="font-sans text-slate-200 antialiased selection:bg-accent/30 relative overflow-x-hidden">
+
+  <div class="aurora"></div>
+  <div class="cursor-glow hidden lg:block" id="cursorGlow"></div>
+  <canvas id="particles" class="fixed inset-0 z-0 pointer-events-none"></canvas>
+
+  <!-- ===== NAV ===== -->
+  <header class="fixed top-4 left-4 right-4 z-50">
+    <nav class="glass-strong max-w-6xl mx-auto rounded-2xl px-5 py-3 flex items-center justify-between">
+      <a href="#hero" class="font-display font-bold text-lg tracking-tight flex items-center gap-2 cursor-pointer">
+        <span class="grid place-items-center w-9 h-9 rounded-xl bg-gradient-to-br from-accent to-accent2 text-ink font-bold">MC</span>
+        <span class="hidden sm:inline gradient-text">Mario Ccallo</span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+        <a href="#about" class="nav-link cursor-pointer hover:text-white" data-i18n="nav_about">Sobre mí</a>
+        <a href="#experience" class="nav-link cursor-pointer hover:text-white" data-i18n="nav_exp">Experiencia</a>
+        <a href="#skills" class="nav-link cursor-pointer hover:text-white" data-i18n="nav_skills">Skills</a>
+        <a href="#projects" class="nav-link cursor-pointer hover:text-white" data-i18n="nav_projects">Proyectos</a>
+        <a href="#contact" class="nav-link cursor-pointer hover:text-white" data-i18n="nav_contact">Contacto</a>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="langToggle" class="glass cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-white hover:border-accent/50 transition-colors" aria-label="Cambiar idioma">
+          <span id="langLabel">EN</span>
+        </button>
+        <button id="menuBtn" class="md:hidden glass cursor-pointer rounded-lg p-2" aria-label="Abrir menú" aria-expanded="false">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- mobile menu -->
+    <div id="mobileMenu" class="md:hidden glass-strong max-w-6xl mx-auto rounded-2xl mt-2 px-5 py-4 hidden flex-col gap-3 text-sm font-medium">
+      <a href="#about" class="mobile-link cursor-pointer hover:text-accent" data-i18n="nav_about">Sobre mí</a>
+      <a href="#experience" class="mobile-link cursor-pointer hover:text-accent" data-i18n="nav_exp">Experiencia</a>
+      <a href="#skills" class="mobile-link cursor-pointer hover:text-accent" data-i18n="nav_skills">Skills</a>
+      <a href="#projects" class="mobile-link cursor-pointer hover:text-accent" data-i18n="nav_projects">Proyectos</a>
+      <a href="#contact" class="mobile-link cursor-pointer hover:text-accent" data-i18n="nav_contact">Contacto</a>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- ===== HERO ===== -->
+    <section id="hero" class="min-h-screen flex items-center px-6 pt-28 pb-16">
+      <div class="max-w-6xl mx-auto w-full grid lg:grid-cols-[1.15fr_0.85fr] gap-12 items-center">
+        <div>
+          <div class="reveal inline-flex items-center gap-2 glass rounded-full px-4 py-1.5 text-xs font-medium text-accent mb-6">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulseGlow"></span>
+            <span data-i18n="hero_badge">Disponible para nuevos proyectos</span>
+          </div>
+
+          <h1 class="reveal font-display font-bold leading-[1.05] text-4xl sm:text-5xl lg:text-6xl mb-5">
+            <span class="block text-white" data-i18n="hero_hi">Hola, soy</span>
+            <span class="block gradient-text animate-shine">Mario Ccallo</span>
+          </h1>
+
+          <p class="reveal text-lg sm:text-xl text-slate-300 mb-3 font-display">
+            <span id="typed" class="text-accent"></span><span class="text-accent2 animate-pulseGlow">|</span>
+          </p>
+
+          <p class="reveal text-slate-400 max-w-xl leading-relaxed mb-8" data-i18n="hero_sub">
+            Apasionado por el diseño de interfaces de usuario. Creo experiencias visuales impactantes y funcionales, con enfoque organizado y dedicación constante a la excelencia.
+          </p>
+
+          <div class="reveal flex flex-wrap gap-4">
+            <a href="#projects" class="cursor-pointer group inline-flex items-center gap-2 rounded-xl px-6 py-3 font-semibold text-ink bg-gradient-to-r from-accent to-accent2 hover:shadow-[0_10px_40px_-10px_rgba(227,193,111,0.65)] transition-shadow">
+              <span data-i18n="hero_cta1">Ver proyectos</span>
+              <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </a>
+            <a href="#contact" class="cursor-pointer glass card-hover inline-flex items-center gap-2 rounded-xl px-6 py-3 font-semibold text-white" data-i18n="hero_cta2">Contáctame</a>
+          </div>
+
+          <div class="reveal flex gap-8 mt-12">
+            <div>
+              <div class="font-display text-3xl font-bold gradient-text" data-count="4">0</div>
+              <div class="text-xs text-slate-400 mt-1" data-i18n="stat_years">Años de experiencia</div>
+            </div>
+            <div>
+              <div class="font-display text-3xl font-bold gradient-text" data-count="4">0</div>
+              <div class="text-xs text-slate-400 mt-1" data-i18n="stat_roles">Roles profesionales</div>
+            </div>
+            <div>
+              <div class="font-display text-3xl font-bold gradient-text" data-count="5">0</div>
+              <div class="text-xs text-slate-400 mt-1" data-i18n="stat_certs">Certificaciones</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- avatar / glass panel -->
+        <div class="reveal flex justify-center lg:justify-end">
+          <div class="relative animate-floaty">
+            <div class="absolute -inset-6 bg-gradient-to-tr from-accent/30 to-accent2/30 blur-3xl rounded-full"></div>
+            <div class="relative glass-strong rounded-3xl p-2 w-64 sm:w-72">
+              <div class="aspect-[3/4] rounded-2xl bg-gradient-to-br from-accent/20 via-panel to-accent2/20 grid place-items-center overflow-hidden">
+                <div class="text-center px-4">
+                  <div class="mx-auto w-28 h-28 rounded-full bg-gradient-to-br from-accent to-accent2 grid place-items-center font-display text-4xl font-bold text-ink mb-4">MC</div>
+                  <p class="font-display font-semibold text-white text-lg">Ing. de Sistemas</p>
+                  <p class="text-xs text-slate-400 mt-1">Universidad Peruana Unión</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between px-3 py-3 text-xs text-slate-400">
+                <span>📍 Juliaca, Perú</span>
+                <span class="text-accent">● Online</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ABOUT ===== -->
+    <section id="about" class="px-6 py-24">
+      <div class="max-w-6xl mx-auto">
+        <div class="reveal mb-12">
+          <p class="text-accent font-display font-semibold text-sm tracking-widest uppercase mb-2" data-i18n="about_kicker">Sobre mí</p>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white" data-i18n="about_title">Ingeniero enfocado en construir y conectar</h2>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-6">
+          <div class="reveal lg:col-span-2 glass card-hover rounded-2xl p-8">
+            <p class="text-slate-300 leading-relaxed text-lg" data-i18n="about_p1">
+              Soy Ingeniero de Sistemas titulado por la Universidad Peruana Unión. Mi enfoque organizado y dedicación constante a la excelencia me impulsan a buscar soluciones innovadoras, manteniéndome al tanto de las últimas tendencias en desarrollo y diseño.
+            </p>
+            <p class="text-slate-400 leading-relaxed mt-4" data-i18n="about_p2">
+              He liderado equipos técnicos, desarrollado aplicaciones web y trabajado en infraestructura de redes. Comprometido con ofrecer lo mejor en cada proyecto para lograr un impacto positivo.
+            </p>
+          </div>
+
+          <div class="reveal glass card-hover rounded-2xl p-8 flex flex-col justify-center gap-5">
+            <div class="flex items-center gap-3">
+              <span class="grid place-items-center w-10 h-10 rounded-xl bg-accent/15 text-accent">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14v7"/></svg>
+              </span>
+              <div>
+                <p class="text-white font-semibold text-sm" data-i18n="about_edu">Ing. de Sistemas</p>
+                <p class="text-xs text-slate-400">UPeU · 2025</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="grid place-items-center w-10 h-10 rounded-xl bg-accent2/15 text-accent2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h18M3 12h18M3 17h18"/></svg>
+              </span>
+              <div>
+                <p class="text-white font-semibold text-sm" data-i18n="about_focus">Dev Web · Redes · UI</p>
+                <p class="text-xs text-slate-400" data-i18n="about_focus_sub">Áreas de especialización</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="grid place-items-center w-10 h-10 rounded-xl bg-emerald-400/15 text-emerald-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </span>
+              <div>
+                <p class="text-white font-semibold text-sm" data-i18n="about_lead">Tech Lead</p>
+                <p class="text-xs text-slate-400" data-i18n="about_lead_sub">Liderazgo de equipos</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== EXPERIENCE + EDUCATION ===== -->
+    <section id="experience" class="px-6 py-24">
+      <div class="max-w-6xl mx-auto">
+        <div class="reveal mb-14">
+          <p class="text-accent font-display font-semibold text-sm tracking-widest uppercase mb-2" data-i18n="exp_kicker">Trayectoria</p>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white" data-i18n="exp_title">Experiencia y Educación</h2>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-12">
+          <!-- Experience timeline -->
+          <div>
+            <h3 class="reveal font-display font-semibold text-xl text-white mb-8 flex items-center gap-2">
+              <span class="w-2 h-6 rounded bg-gradient-to-b from-accent to-accent2"></span>
+              <span data-i18n="exp_work">Experiencia Laboral</span>
+            </h3>
+            <div class="relative pl-8" id="expTimeline">
+              <div class="absolute left-[7px] top-2 bottom-2 w-0.5 timeline-line opacity-60"></div>
+              <!-- items injected -->
+            </div>
+          </div>
+
+          <!-- Education timeline -->
+          <div>
+            <h3 class="reveal font-display font-semibold text-xl text-white mb-8 flex items-center gap-2">
+              <span class="w-2 h-6 rounded bg-gradient-to-b from-accent2 to-accent"></span>
+              <span data-i18n="exp_education">Educación</span>
+            </h3>
+            <div class="relative pl-8" id="eduTimeline">
+              <div class="absolute left-[7px] top-2 bottom-2 w-0.5 timeline-line opacity-60"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SKILLS ===== -->
+    <section id="skills" class="px-6 py-24">
+      <div class="max-w-6xl mx-auto">
+        <div class="reveal mb-14">
+          <p class="text-accent font-display font-semibold text-sm tracking-widest uppercase mb-2" data-i18n="skills_kicker">Capacidades</p>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white" data-i18n="skills_title">Habilidades y Tecnologías</h2>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-12">
+          <!-- bars -->
+          <div class="space-y-6" id="skillBars"></div>
+
+          <!-- chips + certs -->
+          <div class="space-y-8">
+            <div class="reveal glass card-hover rounded-2xl p-7">
+              <h3 class="font-display font-semibold text-white mb-4" data-i18n="skills_stack">Stack & Herramientas</h3>
+              <div class="flex flex-wrap gap-2" id="skillChips"></div>
+            </div>
+            <div class="reveal glass card-hover rounded-2xl p-7">
+              <h3 class="font-display font-semibold text-white mb-4" data-i18n="skills_certs">Certificaciones</h3>
+              <ul class="space-y-3 text-sm" id="certList"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PROJECTS ===== -->
+    <section id="projects" class="px-6 py-24">
+      <div class="max-w-6xl mx-auto">
+        <div class="reveal mb-14 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="text-accent font-display font-semibold text-sm tracking-widest uppercase mb-2" data-i18n="proj_kicker">Portafolio</p>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-white" data-i18n="proj_title">Proyectos Destacados</h2>
+          </div>
+          <p class="text-sm text-slate-400 max-w-xs" data-i18n="proj_note">Ejemplos editables — reemplaza con tus proyectos reales.</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" id="projectGrid"></div>
+      </div>
+    </section>
+
+    <!-- ===== CONTACT ===== -->
+    <section id="contact" class="px-6 py-24">
+      <div class="max-w-4xl mx-auto">
+        <div class="reveal glass-strong rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden">
+          <div class="absolute -top-20 -right-20 w-60 h-60 bg-accent/20 blur-3xl rounded-full"></div>
+          <div class="absolute -bottom-20 -left-20 w-60 h-60 bg-accent2/20 blur-3xl rounded-full"></div>
+
+          <div class="relative">
+            <p class="text-accent font-display font-semibold text-sm tracking-widest uppercase mb-3" data-i18n="contact_kicker">Contacto</p>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-4" data-i18n="contact_title">¿Construimos algo juntos?</h2>
+            <p class="text-slate-400 max-w-lg mx-auto mb-10" data-i18n="contact_sub">Estoy abierto a nuevas oportunidades y colaboraciones. Escríbeme y respondo pronto.</p>
+
+            <div class="grid sm:grid-cols-2 gap-4 max-w-xl mx-auto mb-10 text-left">
+              <a href="mailto:mccalloluque22@gmail.com" class="cursor-pointer glass card-hover rounded-xl p-4 flex items-center gap-3">
+                <span class="grid place-items-center w-10 h-10 rounded-lg bg-accent/15 text-accent shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l9 6 9-6M3 8v8a2 2 0 002 2h14a2 2 0 002-2V8M3 8l2-2h14l2 2"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <p class="text-xs text-slate-400" data-i18n="contact_email">Email</p>
+                  <p class="text-sm text-white truncate">mccalloluque22@gmail.com</p>
+                </div>
+              </a>
+              <a href="tel:+51920830411" class="cursor-pointer glass card-hover rounded-xl p-4 flex items-center gap-3">
+                <span class="grid place-items-center w-10 h-10 rounded-lg bg-accent2/15 text-accent2 shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h2.28a1 1 0 01.95.68l1.2 3.6a1 1 0 01-.27 1.05l-1.5 1.5a16 16 0 006.06 6.06l1.5-1.5a1 1 0 011.05-.27l3.6 1.2a1 1 0 01.68.95V19a2 2 0 01-2 2h-1C9.7 21 3 14.3 3 6V5z"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <p class="text-xs text-slate-400" data-i18n="contact_phone">Teléfono</p>
+                  <p class="text-sm text-white">+51 920 830 411</p>
+                </div>
+              </a>
+            </div>
+
+            <a href="mailto:mccalloluque22@gmail.com" class="cursor-pointer inline-flex items-center gap-2 rounded-xl px-8 py-3.5 font-semibold text-ink bg-gradient-to-r from-accent to-accent2 hover:shadow-[0_10px_40px_-10px_rgba(227,193,111,0.65)] transition-shadow">
+              <span data-i18n="contact_cta">Enviar mensaje</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="px-6 py-10 text-center text-sm text-slate-500">
+      <p>© <span id="year"></span> Mario Elvey Ccallo Luque · <span data-i18n="footer">Ingeniero de Sistemas</span></p>
+    </footer>
+  </main>
+
+  <script>
+  // ===================== i18n DATA =====================
+  const I18N = {
+    es: {
+      nav_about: "Sobre mí", nav_exp: "Experiencia", nav_skills: "Skills", nav_projects: "Proyectos", nav_contact: "Contacto",
+      hero_badge: "Disponible para nuevos proyectos",
+      hero_hi: "Hola, soy",
+      hero_sub: "Apasionado por el diseño de interfaces de usuario. Creo experiencias visuales impactantes y funcionales, con enfoque organizado y dedicación constante a la excelencia.",
+      hero_cta1: "Ver proyectos", hero_cta2: "Contáctame",
+      stat_years: "Años de experiencia", stat_roles: "Roles profesionales", stat_certs: "Certificaciones",
+      about_kicker: "Sobre mí",
+      about_title: "Ingeniero enfocado en construir y conectar",
+      about_p1: "Soy Ingeniero de Sistemas titulado por la Universidad Peruana Unión. Mi enfoque organizado y dedicación constante a la excelencia me impulsan a buscar soluciones innovadoras, manteniéndome al tanto de las últimas tendencias en desarrollo y diseño.",
+      about_p2: "He liderado equipos técnicos, desarrollado aplicaciones web y trabajado en infraestructura de redes. Comprometido con ofrecer lo mejor en cada proyecto para lograr un impacto positivo.",
+      about_edu: "Ing. de Sistemas", about_focus: "Dev Web · Redes · UI", about_focus_sub: "Áreas de especialización",
+      about_lead: "Tech Lead", about_lead_sub: "Liderazgo de equipos",
+      exp_kicker: "Trayectoria", exp_title: "Experiencia y Educación", exp_work: "Experiencia Laboral", exp_education: "Educación",
+      skills_kicker: "Capacidades", skills_title: "Habilidades y Tecnologías", skills_stack: "Stack & Herramientas", skills_certs: "Certificaciones",
+      proj_kicker: "Portafolio", proj_title: "Proyectos Destacados", proj_note: "Ejemplos editables — reemplaza con tus proyectos reales.",
+      contact_kicker: "Contacto", contact_title: "¿Construimos algo juntos?",
+      contact_sub: "Estoy abierto a nuevas oportunidades y colaboraciones. Escríbeme y respondo pronto.",
+      contact_email: "Email", contact_phone: "Teléfono", contact_cta: "Enviar mensaje",
+      footer: "Ingeniero de Sistemas",
+    },
+    en: {
+      nav_about: "About", nav_exp: "Experience", nav_skills: "Skills", nav_projects: "Projects", nav_contact: "Contact",
+      hero_badge: "Available for new projects",
+      hero_hi: "Hi, I'm",
+      hero_sub: "Passionate about user interface design. I build impactful, functional visual experiences with an organized approach and a constant dedication to excellence.",
+      hero_cta1: "View projects", hero_cta2: "Get in touch",
+      stat_years: "Years of experience", stat_roles: "Professional roles", stat_certs: "Certifications",
+      about_kicker: "About me",
+      about_title: "An engineer focused on building and connecting",
+      about_p1: "I'm a Systems Engineer certified by Universidad Peruana Unión. My organized approach and constant dedication to excellence drive me to seek innovative solutions, staying on top of the latest trends in development and design.",
+      about_p2: "I have led technical teams, developed web applications and worked on network infrastructure. Committed to delivering my best on every project to create a positive impact.",
+      about_edu: "Systems Engineer", about_focus: "Web Dev · Networks · UI", about_focus_sub: "Areas of expertise",
+      about_lead: "Tech Lead", about_lead_sub: "Team leadership",
+      exp_kicker: "Journey", exp_title: "Experience & Education", exp_work: "Work Experience", exp_education: "Education",
+      skills_kicker: "Capabilities", skills_title: "Skills & Technologies", skills_stack: "Stack & Tools", skills_certs: "Certifications",
+      proj_kicker: "Portfolio", proj_title: "Featured Projects", proj_note: "Editable examples — replace with your real projects.",
+      contact_kicker: "Contact", contact_title: "Shall we build something together?",
+      contact_sub: "I'm open to new opportunities and collaborations. Drop me a line and I'll reply soon.",
+      contact_email: "Email", contact_phone: "Phone", contact_cta: "Send message",
+      footer: "Systems Engineer",
+    },
+  };
+
+  // ===================== CONTENT DATA =====================
+  const DATA = {
+    typed: {
+      es: ["Ingeniero de Sistemas", "Desarrollador Web", "Especialista en Redes", "Diseñador UI/UX"],
+      en: ["Systems Engineer", "Web Developer", "Network Specialist", "UI/UX Designer"],
+    },
+    experience: [
+      { es: { role: "Tech Lead — Sistema Académico", org: "Universidad Peruana Unión", date: "2024 — 2026", desc: "Liderazgo técnico del sistema académico institucional." },
+        en: { role: "Tech Lead — Academic System", org: "Universidad Peruana Unión", date: "2024 — 2026", desc: "Technical leadership of the institutional academic system." } },
+      { es: { role: "Analista de Sistemas Junior", org: "GRUPORAMOS R&C E.I.R.L.", date: "Ago — Nov 2023", desc: "Análisis de sistemas con compromiso y responsabilidad ejemplar." },
+        en: { role: "Junior Systems Analyst", org: "GRUPORAMOS R&C E.I.R.L.", date: "Aug — Nov 2023", desc: "Systems analysis with exemplary commitment and responsibility." } },
+      { es: { role: "Desarrollador Junior de Apps Web", org: "INNOVA ALIMENTOS E.I.R.L.", date: "Ene — Jul 2023", desc: "Desarrollo de aplicaciones web demostrando puntualidad y honradez." },
+        en: { role: "Junior Web App Developer", org: "INNOVA ALIMENTOS E.I.R.L.", date: "Jan — Jul 2023", desc: "Web application development with punctuality and integrity." } },
+      { es: { role: "Practicante — Área de TI", org: "Clínica Americana de Juliaca", date: "May — Nov 2022", desc: "Prácticas pre-profesionales en TI (700 horas)." },
+        en: { role: "Intern — IT Department", org: "Clínica Americana de Juliaca", date: "May — Nov 2022", desc: "Pre-professional IT internship (700 hours)." } },
+    ],
+    education: [
+      { es: { role: "Ingeniero de Sistemas", org: "Universidad Peruana Unión", date: "2025", desc: "Título profesional de Ingeniero de Sistemas." },
+        en: { role: "Systems Engineer", org: "Universidad Peruana Unión", date: "2025", desc: "Professional degree in Systems Engineering." } },
+      { es: { role: "Bachiller en Ingeniería de Sistemas", org: "Universidad Peruana Unión", date: "2019 — 2024", desc: "Grado de bachiller en ingeniería de sistemas." },
+        en: { role: "Bachelor in Systems Engineering", org: "Universidad Peruana Unión", date: "2019 — 2024", desc: "Bachelor's degree in systems engineering." } },
+    ],
+    skillBars: [
+      { es: "Desarrollo Web", en: "Web Development", level: 90 },
+      { es: "Redes & Cableado", en: "Networking & Cabling", level: 85 },
+      { es: "Ingeniería de Sistemas", en: "Systems Engineering", level: 88 },
+      { es: "Diseño UI/UX", en: "UI/UX Design", level: 82 },
+      { es: "Soporte TI", en: "IT Support", level: 80 },
+    ],
+    chips: ["HTML", "CSS", "JavaScript", "Tailwind", "React", "SQL", "Git", "Redes WiFi", "Cableado de Cobre", "Windows", "Linux", "UI Design"],
+    certs: [
+      { es: { t: "Cableado Estructurado en Sistemas de Cobre", o: "Satra · 2025" }, en: { t: "Structured Copper Cabling Systems", o: "Satra · 2025" } },
+      { es: { t: "Computación y Herramientas Digitales", o: "Skill · 2022 · Nota 20" }, en: { t: "Computing & Digital Tools", o: "Skill · 2022 · Grade 20" } },
+      { es: { t: "Infocont — Obligaciones Empresariales", o: "Tecnotronic · 2020 · 40h" }, en: { t: "Infocont — Business Obligations", o: "Tecnotronic · 2020 · 40h" } },
+      { es: { t: "Equipos de Cómputo y Mantenimiento", o: "Clanar · 2015 · 140h" }, en: { t: "Computer Equipment & Maintenance", o: "Clanar · 2015 · 140h" } },
+      { es: { t: "Redes Inalámbricas (Wireless)", o: "Clanar · 2015 · 140h" }, en: { t: "Wireless Networks", o: "Clanar · 2015 · 140h" } },
+    ],
+    projects: [
+      { es: { t: "Sistema Académico", tag: "Tech Lead", d: "Plataforma de gestión académica universitaria liderada como Tech Lead." },
+        en: { t: "Academic System", tag: "Tech Lead", d: "University academic management platform led as Tech Lead." }, color: "from-accent/20 to-accent2/20" },
+      { es: { t: "App Web Empresarial", tag: "Desarrollo", d: "Aplicación web para gestión interna de procesos de negocio." },
+        en: { t: "Enterprise Web App", tag: "Development", d: "Web application for internal business process management." }, color: "from-accent2/20 to-accent/20" },
+      { es: { t: "Infraestructura de Red", tag: "Redes", d: "Diseño e instalación de cableado estructurado y redes WiFi." },
+        en: { t: "Network Infrastructure", tag: "Networking", d: "Design and installation of structured cabling and WiFi networks." }, color: "from-emerald-400/20 to-accent/20" },
+    ],
+  };
+
+  // ===================== STATE =====================
+  let lang = localStorage.getItem('lang') || 'es';
+
+  // ===================== RENDER =====================
+  const $ = (s, r=document) => r.querySelector(s);
+  const create = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
+
+  function timelineItem(item, side) {
+    const d = item[lang];
+    const dot = side === 'edu' ? 'bg-accent2' : 'bg-accent';
+    return `
+      <div class="reveal relative mb-8 last:mb-0">
+        <span class="absolute -left-[27px] top-1.5 w-3.5 h-3.5 rounded-full ${dot} ring-4 ring-ink"></span>
+        <div class="glass card-hover rounded-xl p-5">
+          <span class="inline-block text-xs font-semibold text-accent bg-accent/10 rounded-full px-3 py-1 mb-2">${d.date}</span>
+          <h4 class="font-display font-semibold text-white">${d.role}</h4>
+          <p class="text-sm text-slate-400">${d.org}</p>
+          <p class="text-sm text-slate-500 mt-2 leading-relaxed">${d.desc}</p>
+        </div>
+      </div>`;
+  }
+
+  function render() {
+    document.documentElement.lang = lang;
+    // i18n text
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      if (I18N[lang][k]) el.textContent = I18N[lang][k];
+    });
+    $('#langLabel').textContent = lang === 'es' ? 'EN' : 'ES';
+
+    // timelines
+    const exp = $('#expTimeline'); const edu = $('#eduTimeline');
+    exp.querySelectorAll('.reveal').forEach(n => n.remove());
+    edu.querySelectorAll('.reveal').forEach(n => n.remove());
+    DATA.experience.forEach(it => exp.appendChild(create(timelineItem(it, 'exp'))));
+    DATA.education.forEach(it => edu.appendChild(create(timelineItem(it, 'edu'))));
+
+    // skill bars
+    const sb = $('#skillBars'); sb.innerHTML = '';
+    DATA.skillBars.forEach(s => {
+      sb.appendChild(create(`
+        <div class="reveal">
+          <div class="flex justify-between mb-2 text-sm">
+            <span class="font-medium text-slate-200">${s[lang]}</span>
+            <span class="text-accent font-semibold">${s.level}%</span>
+          </div>
+          <div class="h-2.5 rounded-full bg-white/10 overflow-hidden">
+            <div class="skill-bar-fill h-full rounded-full bg-gradient-to-r from-accent to-accent2" data-level="${s.level}"></div>
+          </div>
+        </div>`));
+    });
+
+    // chips
+    const ch = $('#skillChips'); ch.innerHTML = '';
+    DATA.chips.forEach(c => ch.appendChild(create(`<span class="text-xs font-medium text-slate-200 glass rounded-lg px-3 py-1.5 hover:border-accent/50 hover:text-accent transition-colors cursor-default">${c}</span>`)));
+
+    // certs
+    const cl = $('#certList'); cl.innerHTML = '';
+    DATA.certs.forEach(c => {
+      const d = c[lang];
+      cl.appendChild(create(`
+        <li class="flex gap-3">
+          <span class="text-accent mt-0.5 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          </span>
+          <div><p class="text-slate-200 font-medium leading-snug">${d.t}</p><p class="text-xs text-slate-500">${d.o}</p></div>
+        </li>`));
+    });
+
+    // projects
+    const pg = $('#projectGrid'); pg.innerHTML = '';
+    DATA.projects.forEach(p => {
+      const d = p[lang];
+      pg.appendChild(create(`
+        <article class="reveal glass card-hover rounded-2xl overflow-hidden group cursor-pointer">
+          <div class="aspect-video bg-gradient-to-br ${p.color} grid place-items-center relative overflow-hidden">
+            <span class="font-display font-bold text-5xl text-white/20 group-hover:scale-110 transition-transform">${d.t.charAt(0)}</span>
+            <span class="absolute top-3 left-3 text-xs font-semibold text-ink bg-accent/90 rounded-full px-3 py-1">${d.tag}</span>
+          </div>
+          <div class="p-5">
+            <h4 class="font-display font-semibold text-white mb-1.5">${d.t}</h4>
+            <p class="text-sm text-slate-400 leading-relaxed">${d.d}</p>
+          </div>
+        </article>`));
+    });
+
+    // re-run reveal + bar animations on the freshly injected nodes
+    initReveal();
+  }
+
+  // ===================== TYPED EFFECT =====================
+  let typedTimer;
+  function startTyped() {
+    clearTimeout(typedTimer);
+    const el = $('#typed'); if (!el) return;
+    const words = DATA.typed[lang];
+    let wi = 0, ci = 0, deleting = false;
+    function tick() {
+      const word = words[wi];
+      el.textContent = word.slice(0, ci);
+      if (!deleting && ci < word.length) { ci++; typedTimer = setTimeout(tick, 90); }
+      else if (!deleting && ci === word.length) { deleting = true; typedTimer = setTimeout(tick, 1600); }
+      else if (deleting && ci > 0) { ci--; typedTimer = setTimeout(tick, 45); }
+      else { deleting = false; wi = (wi + 1) % words.length; typedTimer = setTimeout(tick, 300); }
+    }
+    tick();
+  }
+
+  // ===================== SCROLL REVEAL =====================
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function initReveal() {
+    if (reduceMotion) { document.querySelectorAll('.reveal').forEach(e => { e.style.opacity = 1; e.style.transform = 'none'; }); return; }
+    document.querySelectorAll('.reveal').forEach(el => {
+      if (el.dataset.revealed) return;
+      el.dataset.revealed = '1';
+      gsap.to(el, {
+        opacity: 1, y: 0, duration: 0.8, ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 88%' },
+        onStart: () => {
+          const bar = el.querySelector('.skill-bar-fill');
+          if (bar) setTimeout(() => bar.style.width = bar.dataset.level + '%', 150);
+        },
+      });
+    });
+  }
+
+  // ===================== COUNTERS =====================
+  function initCounters() {
+    document.querySelectorAll('[data-count]').forEach(el => {
+      const target = +el.dataset.count;
+      if (reduceMotion) { el.textContent = target + '+'; return; }
+      ScrollTrigger.create({
+        trigger: el, start: 'top 90%', once: true,
+        onEnter: () => {
+          const obj = { v: 0 };
+          gsap.to(obj, { v: target, duration: 1.6, ease: 'power2.out', onUpdate: () => el.textContent = Math.round(obj.v) + '+' });
+        },
+      });
+    });
+  }
+
+  // ===================== PARTICLES =====================
+  function initParticles() {
+    if (reduceMotion) return;
+    const canvas = $('#particles'); const ctx = canvas.getContext('2d');
+    let w, h, pts;
+    function resize() {
+      w = canvas.width = innerWidth; h = canvas.height = innerHeight;
+      const count = Math.min(70, Math.floor(w / 22));
+      pts = Array.from({ length: count }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4,
+        r: Math.random() * 1.6 + 0.4,
+      }));
+    }
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      for (const p of pts) {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > w) p.vx *= -1;
+        if (p.y < 0 || p.y > h) p.vy *= -1;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(227,193,111,0.55)'; ctx.fill();
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 120) {
+            ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y);
+            ctx.strokeStyle = `rgba(27,138,102,${0.16 * (1 - dist / 120)})`; ctx.lineWidth = 1; ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(draw);
+    }
+    resize(); draw();
+    addEventListener('resize', resize);
+  }
+
+  // ===================== CURSOR GLOW =====================
+  function initCursor() {
+    const g = $('#cursorGlow'); if (!g || reduceMotion) return;
+    addEventListener('mousemove', e => { g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px'; });
+  }
+
+  // ===================== NAV INTERACTIONS =====================
+  function initNav() {
+    const menuBtn = $('#menuBtn'); const menu = $('#mobileMenu');
+    menuBtn.addEventListener('click', () => {
+      const open = menu.classList.toggle('hidden');
+      menu.classList.toggle('flex', !open);
+      menuBtn.setAttribute('aria-expanded', String(!open));
+    });
+    document.querySelectorAll('.mobile-link').forEach(l => l.addEventListener('click', () => {
+      menu.classList.add('hidden'); menu.classList.remove('flex'); menuBtn.setAttribute('aria-expanded', 'false');
+    }));
+
+    // active section highlight
+    const links = document.querySelectorAll('.nav-link');
+    const sections = ['about','experience','skills','projects','contact'].map(id => document.getElementById(id));
+    addEventListener('scroll', () => {
+      let cur = '';
+      sections.forEach(s => { if (s && s.getBoundingClientRect().top <= 120) cur = s.id; });
+      links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + cur));
+    }, { passive: true });
+  }
+
+  // ===================== INIT =====================
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!reduceMotion) gsap.registerPlugin(ScrollTrigger);
+    $('#year').textContent = new Date().getFullYear();
+
+    render();
+    startTyped();
+    initCounters();
+    initParticles();
+    initCursor();
+    initNav();
+
+    $('#langToggle').addEventListener('click', () => {
+      lang = lang === 'es' ? 'en' : 'es';
+      localStorage.setItem('lang', lang);
+      render();
+      startTyped();
+      if (!reduceMotion) ScrollTrigger.refresh();
+    });
+  });
+  </script>
+</body>
+</html>

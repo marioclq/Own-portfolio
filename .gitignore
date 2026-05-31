@@ -1,0 +1,16 @@
+node_modules
+dist
+dist-ssr
+*.local
+.DS_Store
+.vite
+
+# Tooling / editor skill bundle (not part of the app)
+.claude/
+
+# TypeScript composite build artifacts (emitted from vite.config.ts)
+*.tsbuildinfo
+vite.config.js
+vite.config.d.ts
+vite.config.node.js
+vite.config.node.d.ts
